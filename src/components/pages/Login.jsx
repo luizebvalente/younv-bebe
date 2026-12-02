@@ -4,58 +4,33 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Eye, EyeOff, LogIn, UserPlus } from 'lucide-react'
+import { Eye, EyeOff, LogIn } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 
-
+// Tela SO de login: o auto-cadastro foi removido de proposito.
+// As regras do Firestore liberam a base inteira para qualquer usuario
+// autenticado, entao deixar "Cadastre-se" aberto permitia que qualquer um
+// que achasse a URL criasse conta e lesse os dados dos pacientes.
+// Usuario novo agora e criado pelo Firebase Console (Authentication > Users).
 const Login = () => {
-  const [isLogin, setIsLogin] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    displayName: '',
-    confirmPassword: ''
+    password: ''
   })
-  
-  const { signIn, signUp, loading, error, clearError } = useAuth()
+
+  const { signIn, loading, error, clearError } = useAuth()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     clearError()
-
-    if (!isLogin) {
-      // Validações para cadastro
-      if (formData.password !== formData.confirmPassword) {
-        return
-      }
-      
-      if (formData.password.length < 6) {
-        return
-      }
-      
-      await signUp(formData.email, formData.password, formData.displayName)
-    } else {
-      // Login
-      await signIn(formData.email, formData.password)
-    }
+    await signIn(formData.email, formData.password)
   }
 
   const handleInputChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
-    })
-  }
-
-  const toggleMode = () => {
-    setIsLogin(!isLogin)
-    clearError()
-    setFormData({
-      email: '',
-      password: '',
-      displayName: '',
-      confirmPassword: ''
     })
   }
 
@@ -74,43 +49,19 @@ const Login = () => {
             Younv Clinical CRM
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            {isLogin ? 'Entre na sua conta' : 'Crie sua conta'}
+            Entre na sua conta
           </p>
         </div>
         
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-center">
-              {isLogin ? (
-                <>
-                  <LogIn className="h-5 w-5 mr-2" />
-                  Entrar
-                </>
-              ) : (
-                <>
-                  <UserPlus className="h-5 w-5 mr-2" />
-                  Cadastrar
-                </>
-              )}
+              <LogIn className="h-5 w-5 mr-2" />
+              Entrar
             </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
-              {!isLogin && (
-                <div>
-                  <Label htmlFor="displayName">Nome Completo</Label>
-                  <Input
-                    id="displayName"
-                    name="displayName"
-                    type="text"
-                    value={formData.displayName}
-                    onChange={handleInputChange}
-                    required={!isLogin}
-                    placeholder="Seu nome completo"
-                  />
-                </div>
-              )}
-              
               <div>
                 <Label htmlFor="email">E-mail</Label>
                 <Input
@@ -152,24 +103,6 @@ const Login = () => {
                 </div>
               </div>
               
-              {!isLogin && (
-                <div>
-                  <Label htmlFor="confirmPassword">Confirmar Senha</Label>
-                  <Input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type="password"
-                    value={formData.confirmPassword}
-                    onChange={handleInputChange}
-                    required={!isLogin}
-                    placeholder="Confirme sua senha"
-                  />
-                  {formData.password !== formData.confirmPassword && formData.confirmPassword && (
-                    <p className="text-sm text-red-600 mt-1">As senhas não coincidem</p>
-                  )}
-                </div>
-              )}
-              
               {error && (
                 <Alert variant="destructive">
                   <AlertDescription>{error}</AlertDescription>
@@ -179,25 +112,11 @@ const Login = () => {
               <Button
                 type="submit"
                 className="w-full"
-                disabled={loading || (!isLogin && formData.password !== formData.confirmPassword)}
+                disabled={loading}
               >
-                {loading ? 'Carregando...' : (isLogin ? 'Entrar' : 'Cadastrar')}
+                {loading ? 'Carregando...' : 'Entrar'}
               </Button>
             </form>
-            {/* BLOCO PARA CADASTRAR CONTA REMOVIDO */}
-            <div className="mt-4 text-center">
-              <Button
-                type="button"
-                variant="link"
-                onClick={toggleMode}
-                className="text-sm"
-              >
-                {isLogin 
-                  ? 'Não tem uma conta? Cadastre-se' 
-                  : 'Já tem uma conta? Entre'
-                }
-             </Button>
-            </div>
           </CardContent>
         </Card>
         
